@@ -9,6 +9,9 @@ function make_and_install_patch() {
     WORK_CONTAINER=u9311-acpi-patch
     LOG_TAG=u9311-acpi-patch
 
+    # Ensure the toolbox container is removed on exit, even if the script fails.
+    trap "toolbox rm ${WORK_CONTAINER} -f 2>/dev/null" EXIT
+
     function log_message() {
         local message="$*"
         printf '%s\n' "${message}"
@@ -24,7 +27,7 @@ function make_and_install_patch() {
     log_message "${MODULE_NAME}: Creating work toolbox..."
     toolbox create ${WORK_CONTAINER} # || return 1;
     log_message "${MODULE_NAME}: Installing tools into work toolbox..."
-    toolbox run -c ${WORK_CONTAINER} -- sudo dnf install -y rpm-build acpica-tools patch  \
+    toolbox run -y -c ${WORK_CONTAINER} -- sudo dnf install -y rpm-build acpica-tools patch  \
         || return 1;
 
     log_message "${MODULE_NAME}: Going to rpmbuild/SOURCES directory..."
@@ -48,9 +51,7 @@ function make_and_install_patch() {
 
     # If patch fail, exit the shell function.
     if [ $? -ne 0 ]; then
-        log_error "${MODULE_NAME}: Failed to apply the patch. Remove the temporary container and exit."
-        # Remove the temporary container before exiting.
-        toolbox rm ${WORK_CONTAINER} -f
+        log_error "${MODULE_NAME}: Failed to apply the patch. Exiting."
         return 1
     fi
 
@@ -101,11 +102,7 @@ function make_and_install_patch() {
         return 1
     fi
 
-
-
-    log_message "${MODULE_NAME}: Removing the container before exiting..."
-    toolbox rm ${WORK_CONTAINER} -f
-
+    log_message "${MODULE_NAME}: Installation completed successfully."
     return 0
 }
 

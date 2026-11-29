@@ -25,8 +25,8 @@ Thanks to RPM, uninstalling is straightforward, and it removes the custom ACPI t
 ## Supported Distributions
 
 This project currently supports Fedora Linux and has been tested on Fedora 44:
-- Fedora KDE Plasma Desktop 44
-- Fedora Kinoite 44
+- Fedora KDE Plasma Desktop 44,45
+- Fedora Kinoite 44,45
 
 Any Fedora Workstation or Fedora Atomic Desktop spin should also be supported.
 
@@ -45,6 +45,8 @@ To install the RPM package, use the following command:
 ```
 
 On Fedora Atomic Desktop (rpm-ostree) systems, the script automatically enables initramfs regeneration (`rpm-ostree initramfs --enable`) before installing the package, because the RPM scriptlets cannot run `rpm-ostree` themselves. This creates one additional deployment.
+
+During the installation, Fedora toolbox will download and install the necessary tools inside the work container.
 
 After installation, reboot your system to apply the ACPI patch.
 
