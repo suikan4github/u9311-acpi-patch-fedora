@@ -25,7 +25,7 @@ function make_and_install_patch() {
     }
 
     log_message "${MODULE_NAME}: Creating work toolbox..."
-    toolbox create ${WORK_CONTAINER} # || return 1;
+    toolbox create -y ${WORK_CONTAINER} # || return 1;
     log_message "${MODULE_NAME}: Installing tools into work toolbox..."
     toolbox run -y -c ${WORK_CONTAINER} -- sudo dnf install -y rpm-build acpica-tools patch  \
         || return 1;
