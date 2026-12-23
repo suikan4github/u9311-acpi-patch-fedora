@@ -9,6 +9,14 @@ function make_and_install_patch() {
     WORK_CONTAINER=u9311-acpi-patch
     LOG_TAG=u9311-acpi-patch
 
+    # Ensure the toolbox command is available.
+    if ! command -v toolbox >/dev/null 2>&1; then
+        log_message "${MODULE_NAME}: Toolbox command not found. Installing toolbox..."
+        # We can assume the platform is non Atomic Fedora.
+        # Atomic Fedora must have toolbox pre-installed.
+        dnf install -y toolbox || log_error "${MODULE_NAME}: Failed to install toolbox." || return 1
+    fi
+
     # Ensure the toolbox container is removed on exit, even if the script fails.
     trap "toolbox rm ${WORK_CONTAINER} -f 2>/dev/null" EXIT
 
